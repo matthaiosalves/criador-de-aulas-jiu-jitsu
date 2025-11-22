@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Planner de Aulas de Jiu-Jitsu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --bg: #070b12;
+      --card-bg: #101827;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --accent-alt: #60a5fa;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --border: #1f2933;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --radius-lg: 14px;
+      --radius-sm: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1120px;
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .app-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .app-title span.badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+
+    .app-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 16px;
+      }
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(12, 18, 32, 0.98));
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 18px 35px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+      padding: 16px 18px 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .card-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+
+    @media (max-width: 640px) {
+      form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field span.label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+    }
+
+    .field small.helper {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      border-radius: var(--radius-sm);
+      border: 1px solid #111827;
+      background: radial-gradient(circle at top left, #020617, #020617 25%, #020617 100%);
+      color: var(--text);
+      padding: 8px 9px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #6b7280;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-alt);
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.5);
+      background: #020617;
+    }
+
+    textarea {
+      min-height: 38px;
+      resize: vertical;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #1f2937;
+      color: var(--text-muted);
+    }
+
+    .pill.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(16, 185, 129, 0.7);
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      align-items: center;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #22c55e);
+      color: #022c22;
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    button.primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(16, 185, 129, 0.45);
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid #1f2937;
+    }
+
+    button.ghost:hover {
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    button.danger {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .status-chip {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .status-chip strong {
+      color: var(--accent-alt);
+    }
+
+    /* Tabela de aulas */
+    .table-wrapper {
+      margin-top: 6px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: radial-gradient(circle at top left, #020617, #020617 25%, #020617 100%);
+      max-height: 560px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-scroll {
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    thead {
+      background: linear-gradient(90deg, #0b1120, #020617);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #0f172a;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    tbody tr.highlight-today {
+      background: rgba(59, 130, 246, 0.15) !important;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.72rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+    }
+
+    .tag.white {
+      border-color: rgba(96, 165, 250, 0.7);
+      color: #bfdbfe;
+      background: rgba(37, 99, 235, 0.18);
+    }
+
+    .jp {
+      font-family: "Noto Sans JP", system-ui, sans-serif;
+      font-size: 0.8rem;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .json-output {
+      margin-top: 10px;
+      background: #020617;
+      border-radius: var(--radius-sm);
+      border: 1px solid #1f2937;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.75rem;
+      color: #e5e7eb;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div>
+        <div class="app-title">
+          Planner de Aulas
+          <span class="badge">Jiu-Jitsu • Faixa branca à roxa</span>
+        </div>
+        <div class="app-subtitle">
+          Metodologia com fundamentos, drills, projeções e saídas — com nomes em japonês.
+        </div>
+      </div>
+    </header>
+
+    <section class="layout">
+      <!-- FORMULÁRIO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Nova aula</div>
+          <div class="card-meta">Preencha e clique em “Salvar aula”</div>
+        </div>
+
+        <form id="class-form">
+          <div class="field">
+            <span class="label">Data</span>
+            <input type="date" id="date">
+          </div>
+
+          <div class="field">
+            <span class="label">Dia da semana</span>
+            <select id="day">
+              <option value="">Selecione</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="label">Nível</span>
+            <select id="level">
+              <option value="">Selecione</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="label">Tema do dia</span>
+            <select id="theme">
+              <option value="">Selecione</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="label">Técnica (português)</span>
+            <select id="technique">
+              <option value="">Selecione</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="label">Nome em japonês</span>
+            <input type="text" id="techniqueJP" readonly placeholder="Preenchido automaticamente">
+          </div>
+
+          <div class="field full">
+            <span class="label">Drills fixos</span>
+            <textarea id="drills"
+              placeholder="Ex: Armlock / Triângulo / Omoplata • Passagem c/ finta e s/ finta • Saída da montada • Saída do 4 apoios frente/costas"></textarea>
+            <div class="pill-row">
+              <span class="pill accent">Fundamentos</span>
+              <span class="pill">Guarda</span>
+              <span class="pill">Passagem</span>
+              <span class="pill">Defesa</span>
+              <span class="pill">Projeções</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">Sparring específico</span>
+            <select id="sparringSpecific">
+              <option value="">Selecione</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="label">Sparring livre</span>
+            <select id="sparringFree">
+              <option value="">Não</option>
+              <option value="Sim">Sim</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <span class="label">Observações</span>
+            <textarea id="notes"
+              placeholder="Ex: Enfatizar saída do 4 apoios pelas costas • Base pra Soto Makikomi no final"></textarea>
+          </div>
+
+          <div class="actions">
+            <div class="button-row">
+              <button type="submit" class="primary">
+                💾 Salvar aula
+              </button>
+              <button type="button" id="btn-fill-drills" class="ghost">
+                🔁 Preencher drills padrão
+              </button>
+              <button type="button" id="btn-clear-all" class="danger">
+                🗑 Limpar tudo (local)
+              </button>
+            </div>
+            <div class="status-chip">
+              Salvas: <strong id="count-classes">0</strong> aulas
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- LISTAGEM / JSON -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Aulas planejadas</div>
+            <div class="card-meta">Armazenadas em localStorage • Pode exportar em JSON</div>
+          </div>
+          <button type="button" id="btn-export-json" class="ghost">
+            📦 Exportar JSON
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <div class="table-scroll">
+            <table id="classes-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Dia</th>
+                  <th>Nível</th>
+                  <th>Tema</th>
+                  <th>Técnica</th>
+                  <th>JP</th>
+                  <th>Sparring esp.</th>
+                  <th>Liv.</th>
+                  <th>Obs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- preenche via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="json-output" id="json-output" style="display:none;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================
+    // CONFIGURAÇÃO EM JSON
+    // =========================
+    const CONFIG = {
+      days: [
+        'Segunda',
+        'Quarta',
+        'Sexta',
+        'Domingo'
+      ],
+      levels: [
+        'Branca',
+        'Cinza',
+        'Amarela',
+        'Laranja',
+        'Verde',
+        'Azul',
+        'Roxa',
+        'Marrom',
+        'Preta'
+      ],
+      themes: [
+        'Fundamentos de aquecimento',
+        'Fundamentos de guarda',
+        'Ataques da guarda',
+        'Passagem de guarda',
+        'Defesa de montada',
+        'Defesa das costas',
+        'Defesas – quatro apoios',
+        'Raspagens na guarda',
+        'Transições guarda → montada',
+        'Controle de montada',
+        'Projeções (takedowns)',
+        'Drills de movimentação',
+      ],
+      sparringSpecificOptions: [
+        'Guarda fechada',
+        'Guarda aberta',
+        'Meia-guarda',
+        'Montada',
+        'Costas',
+        'Quatro apoios (turtle)',
+        'Situação em pé',
+        '100kg (side control)',
+      ],
+      techniques: [
+        { pt: 'Armlock da guarda', jp: 'Juji-gatame', categoria: 'Ataque guarda' },
+        { pt: 'Triângulo da guarda', jp: 'Sankaku-jime', categoria: 'Ataque guarda' },
+        { pt: 'Omoplata da guarda', jp: 'Omoplata', categoria: 'Ataque guarda' },
+        { pt: 'Passagem de guarda com finta', jp: 'Guard pass (finta)', categoria: 'Passagem' },
+        { pt: 'Passagem de guarda sem finta', jp: 'Guard pass', categoria: 'Passagem' },
+        { pt: 'Saída da guarda fechada', jp: 'Guard opening', categoria: 'Defesa guarda' },
+        { pt: 'Raspagem básica na guarda', jp: 'Sweep', categoria: 'Raspagem' },
+        { pt: 'Finalização americana na montada', jp: 'Ude-garami', categoria: 'Finalização montada' },
+        { pt: 'Armlock da montada', jp: 'Juji-gatame', categoria: 'Finalização montada' },
+        { pt: 'Ezequiel da montada', jp: 'Sode guruma jime', categoria: 'Finalização montada' },
+        { pt: 'Saída de montada (upa)', jp: 'Bridge & roll', categoria: 'Defesa montada' },
+        { pt: 'Saída de montada (shrimp)', jp: 'Ebi', categoria: 'Defesa montada' },
+        { pt: 'Saída do quatro apoios (frente)', jp: 'Turtle escape (frente)', categoria: 'Defesa turtle' },
+        { pt: 'Saída do quatro apoios (costas)', jp: 'Turtle escape (costas)', categoria: 'Defesa turtle' },
+        { pt: 'Soto Makikomi', jp: 'Soto Makikomi', categoria: 'Projeção' }
+      ],
+      drillsDefault: [
+        'Aquecimento: corrida, rolamentos, queda técnica, ponte (upa)',
+        'Drill ataques guarda: Armlock (Juji-gatame), Triângulo (Sankaku-jime), Omoplata',
+        'Drill passagem: com finta e sem finta',
+        'Defesas: saída da guarda fechada, saída de montada, saída do quatro apoios frente/costas',
+        'Raspagem básica da guarda'
+      ]
+    };
+
+    const STORAGE_KEY = 'jiujitsu_classes_planner_v1';
+
+    // =========================
+    // HELPERS
+    // =========================
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function formatDateBR(value) {
+      if (!value) return '';
+      const d = new Date(value);
+      if (isNaN(d)) return value;
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function isTodayISO(value) {
+      if (!value) return false;
+      const today = new Date();
+      const iso = today.toISOString().slice(0, 10);
+      return value === iso;
+    }
+
+    function loadClasses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        return JSON.parse(raw) || [];
+      } catch (err) {
+        console.error('Erro ao ler localStorage', err);
+        return [];
+      }
+    }
+
+    function saveClasses(classes) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(classes));
+    }
+
+    // =========================
+    // POPULAR DROPDOWNS
+    // =========================
+    function populateSelect(select, options, placeholder = 'Selecione') {
+      select.innerHTML = '';
+      const optPlaceholder = document.createElement('option');
+      optPlaceholder.value = '';
+      optPlaceholder.textContent = placeholder;
+      select.appendChild(optPlaceholder);
+      options.forEach(opt => {
+        const el = document.createElement('option');
+        el.value = opt;
+        el.textContent = opt;
+        select.appendChild(el);
+      });
+    }
+
+    function initFormOptions() {
+      populateSelect(byId('day'), CONFIG.days, 'Selecione');
+      populateSelect(byId('level'), CONFIG.levels, 'Selecione');
+      populateSelect(byId('theme'), CONFIG.themes, 'Selecione');
+      populateSelect(byId('sparringSpecific'), CONFIG.sparringSpecificOptions, 'Selecione');
+
+      // Técnicas (português) a partir do JSON
+      const techniqueSelect = byId('technique');
+      techniqueSelect.innerHTML = '<option value="">Selecione</option>';
+      CONFIG.techniques.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.pt;
+        opt.textContent = t.pt;
+        techniqueSelect.appendChild(opt);
+      });
+    }
+
+    // =========================
+    // RENDERIZA TABELA
+    // =========================
+    function renderTable(classes) {
+      const tbody = document.querySelector('#classes-table tbody');
+      tbody.innerHTML = '';
+      classes.forEach(item => {
+        const tr = document.createElement('tr');
+
+        if (isTodayISO(item.date)) {
+          tr.classList.add('highlight-today');
+        }
+
+        const tdDate = document.createElement('td');
+        tdDate.textContent = formatDateBR(item.date);
+
+        const tdDay = document.createElement('td');
+        tdDay.textContent = item.day || '-';
+
+        const tdLevel = document.createElement('td');
+        tdLevel.innerHTML = item.level
+          ? `<span class="tag ${item.level === 'Branca' ? 'white' : ''}">${item.level}</span>`
+          : '<span class="muted">–</span>';
+
+        const tdTheme = document.createElement('td');
+        tdTheme.textContent = item.theme || '-';
+
+        const tdTech = document.createElement('td');
+        tdTech.textContent = item.technique || '-';
+
+        const tdTechJP = document.createElement('td');
+        tdTechJP.innerHTML = item.techniqueJP
+          ? `<span class="jp">${item.techniqueJP}</span>`
+          : '<span class="muted">–</span>';
+
+        const tdSparSpec = document.createElement('td');
+        tdSparSpec.textContent = item.sparringSpecific || '-';
+
+        const tdSparFree = document.createElement('td');
+        tdSparFree.textContent = item.sparringFree || 'Não';
+
+        const tdNotes = document.createElement('td');
+        tdNotes.textContent = item.notes || '';
+
+        tr.appendChild(tdDate);
+        tr.appendChild(tdDay);
+        tr.appendChild(tdLevel);
+        tr.appendChild(tdTheme);
+        tr.appendChild(tdTech);
+        tr.appendChild(tdTechJP);
+        tr.appendChild(tdSparSpec);
+        tr.appendChild(tdSparFree);
+        tr.appendChild(tdNotes);
+
+        tbody.appendChild(tr);
+      });
+
+      byId('count-classes').textContent = String(classes.length);
+    }
+
+    // =========================
+    // EXPORTAR JSON
+    // =========================
+    function showExportedJSON(classes) {
+      const output = byId('json-output');
+      if (!classes.length) {
+        output.textContent = '// Nenhuma aula cadastrada ainda.';
+        output.style.display = 'block';
+        return;
+      }
+      output.textContent = JSON.stringify(classes, null, 2);
+      output.style.display = 'block';
+    }
+
+    // =========================
+    // INIT
+    // =========================
+    document.addEventListener('DOMContentLoaded', () => {
+      initFormOptions();
+
+      const existingClasses = loadClasses();
+      renderTable(existingClasses);
+
+      // Técnica → preenche JP
+      byId('technique').addEventListener('change', (e) => {
+        const ptName = e.target.value;
+        const found = CONFIG.techniques.find(t => t.pt === ptName);
+        byId('techniqueJP').value = found ? found.jp : '';
+      });
+
+      // Preencher drills padrão
+      byId('btn-fill-drills').addEventListener('click', () => {
+        byId('drills').value = CONFIG.drillsDefault.join(' • ');
+      });
+
+      // Limpar tudo (localStorage)
+      byId('btn-clear-all').addEventListener('click', () => {
+        if (!confirm('Tem certeza que deseja apagar TODAS as aulas salvas localmente?')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        renderTable([]);
+      });
+
+      // Exportar JSON
+      byId('btn-export-json').addEventListener('click', () => {
+        const classes = loadClasses();
+        showExportedJSON(classes);
+      });
+
+      // Submit do formulário
+      byId('class-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const newClass = {
+          date: byId('date').value || '',
+          day: byId('day').value || '',
+          level: byId('level').value || '',
+          theme: byId('theme').value || '',
+          technique: byId('technique').value || '',
+          techniqueJP: byId('techniqueJP').value || '',
+          drills: byId('drills').value || '',
+          sparringSpecific: byId('sparringSpecific').value || '',
+          sparringFree: byId('sparringFree').value || 'Não',
+          notes: byId('notes').value || ''
+        };
+
+        const classes = loadClasses();
+        classes.push(newClass);
+        saveClasses(classes);
+        renderTable(classes);
+
+        // Limpa só alguns campos (mantém drills se quiser repetir a base)
+        byId('date').value = '';
+        byId('theme').value = '';
+        byId('technique').value = '';
+        byId('techniqueJP').value = '';
+        byId('sparringSpecific').value = '';
+        byId('notes').value = '';
+
+        byId('json-output').style.display = 'none';
+      });
+    });
+  </script>
+</body>
+
+</html>
